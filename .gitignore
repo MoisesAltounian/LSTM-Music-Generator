@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Jupyter / Colab
+.ipynb_checkpoints/
+
+# Dados e artefatos de treino (grandes demais para o Git)
+data/
+training_checkpoints/
+*.zip
+
+# Sistema
+.DS_Store

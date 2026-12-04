@@ -1,12 +1,12 @@
-# LSTM Music Generator
+<h1 align="center">LSTM Music Generator</h1>
 
 A deep learning project for symbolic piano music generation using Long Short-Term Memory (LSTM) neural networks and MIDI performances from the MAESTRO dataset. The project implements a modular pipeline for MIDI preprocessing, sequence modeling, model training, evaluation, and autoregressive music generation.
 
 ## Overview
 
-The goal is to investigate how recurrent neural networks can learn temporal and musical patterns from piano performances and use them to generate new symbolic music sequences.
+This project implements recurrent neural network architectures for symbolic piano music generation, leveraging LSTM-based sequence modeling to capture temporal dependencies and musical patterns in MIDI performances.
 
-The project explores two modeling approaches:
+Two modeling approaches are explored:
 
 - **Baseline LSTM:** predicts individual note events from preceding events, using pitch, timing, duration, and velocity features.
 - **Polyphonic LSTM:** predicts groups of notes with approximately simultaneous onsets, allowing the representation of chords and multiple notes within a single event.
@@ -215,8 +215,8 @@ These examples should therefore be interpreted as experimental outputs rather th
 ### 1. Clone the repository
 
 ```bash
-git clone git@github.com:MoisesAltounian/lstm.git
-cd lstm
+git clone git@github.com:MoisesAltounian/LSTM-Music-Generator.git
+cd LSTM-Music-Generator
 ```
 
 ### 2. Create an environment and install dependencies
@@ -359,9 +359,9 @@ Potential improvements include:
 
 ## References
 
-Hawthorne, C., Stasyuk, A., Roberts, A., Simon, I., Huang, C.-Z. A., Dieleman, S., Elsen, E., Engel, J., & Eck, D. (2019). *Enabling Factorized Piano Music Modeling and Generation with the MAESTRO Dataset*. International Conference on Learning Representations. [Paper](https://openreview.net/forum?id=r1lYRjC9F7)
+Hawthorne, C., Stasyuk, A., Roberts, A., Simon, I., Huang, C.-Z. A., Dieleman, S., Elsen, E., Engel, J., & Eck, D. (2019). *Enabling Factorized Piano Music Modeling and Generation with the MAESTRO Dataset*. International Conference on Learning Representations.
 
 ## Author
 
-**Moises Altounian**  
-Computer Engineering — University of Brasília (UnB)
+- **Moises de Araújo Altounian**
+- Computer Engineering — University of Brasília (UnB)

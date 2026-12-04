@@ -1,16 +1,30 @@
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
 .venv/
 venv/
 
-# Jupyter / Colab
+# Jupyter
 .ipynb_checkpoints/
 
-# Dados e artefatos de treino (grandes demais para o Git)
+# Downloaded source data and temporary artifacts
 data/
-training_checkpoints/
-*.zip
+artifacts/
+checkpoints/
+*.part
 
-# Sistema
+# Environment and editor files
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
 .DS_Store
+
+# Model checkpoints: keep only the selected polyphonic experiment
+checkpoints_*/
+!checkpoints_polyphonic_exp04/
+checkpoints_polyphonic_exp04/*
+!checkpoints_polyphonic_exp04/best_model.pth
+!checkpoints_polyphonic_exp04/training_history.csv

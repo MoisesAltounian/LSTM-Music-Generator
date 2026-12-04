@@ -24,7 +24,7 @@ checkpoints/
 
 # Model checkpoints: keep only the selected polyphonic experiment
 checkpoints_*/
-!checkpoints_polyphonic_exp04/
-checkpoints_polyphonic_exp04/*
-!checkpoints_polyphonic_exp04/best_model.pth
-!checkpoints_polyphonic_exp04/training_history.csv
+!checkpoints_polyphonic_exp06/
+checkpoints_polyphonic_exp06/*
+!checkpoints_polyphonic_exp06/best_model.pth
+!checkpoints_polyphonic_exp06/training_history.csv

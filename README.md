@@ -146,21 +146,39 @@ The polyphonic experiments progressively investigated different event representa
 | Exp03 | Added a note-count prediction head |
 | Exp04 | Introduced 20 ms onset grouping |
 | Exp05 | Increased the training and validation subsets |
+| Exp06 | Further increased the training subset and compared checkpoints using a common validation subset |
 
-The final comparison focused on Exp04 and Exp05.
+The final comparison evaluated Exp04, Exp05, and Exp06 using the same 20,000 validation samples and the same threshold sweep.
 
-| Configuration | Exp04 | Exp05 |
-|---|---:|---:|
-| Training subset | 50,000 | 100,000 |
-| Validation subset | 10,000 | 20,000 |
-| Batch size | 32 | 32 |
-| Completed epochs | 14 | 10 |
+| Configuration | Exp04 | Exp05 | Exp06 |
+|---|---:|---:|---:|
+| Training subset | 50,000 | 100,000 | 150,000 |
+| Validation subset | 20,000* | 20,000 | 20,000 |
+| Batch size | 32 | 32 | 32 |
+| Completed epochs | 14 | 10 | 9 |
+| Best checkpoint epoch | — | — | 4 |
 
-Exp04 achieved a better precision-recall balance in the checkpoint comparison and was selected as the primary polyphonic generation checkpoint.
+*Exp04 was originally trained using a 10,000-sample validation subset. Its checkpoint was subsequently evaluated on the common 20,000-sample comparison subset.*
 
-### Test-set results
+### Validation checkpoint comparison
 
-The selected Exp04 checkpoint was evaluated on the held-out test subset using a pitch prediction threshold of 0.25.
+The best F1-score for each checkpoint was obtained at a pitch prediction threshold of 0.30.
+
+| Metric | Exp04 | Exp05 | Exp06 |
+|---|---:|---:|---:|
+| Validation loss | 2.4427 | 2.3532 | **2.3250** |
+| Best threshold | 0.30 | 0.30 | 0.30 |
+| Precision | 0.0591 | 0.0564 | **0.0614** |
+| Recall | 0.2583 | 0.2541 | **0.2802** |
+| F1-score | 0.0962 | 0.0923 | **0.1007** |
+
+Exp06 achieved the best validation results among the three checkpoints, with modest improvements in precision, recall, and F1-score. It was therefore selected as the primary polyphonic generation checkpoint.
+
+These figures are validation results, not held-out test-set results. The Exp06 checkpoint was not separately evaluated on the held-out test subset.
+
+### Historical test-set results (Exp04)
+
+The original Exp04 checkpoint was evaluated on the held-out test subset using a pitch prediction threshold of 0.25.
 
 | Metric | Result |
 |---|---:|
@@ -172,9 +190,9 @@ The selected Exp04 checkpoint was evaluated on the held-out test subset using a 
 
 These results indicate that the model identifies a portion of the expected pitches but produces many false-positive predictions. Exact event reconstruction remains particularly challenging.
 
-The note-count accuracy should also be interpreted cautiously, since it does not necessarily indicate accurate chord reconstruction.
+The note-count accuracy should also be interpreted cautiously, since it does not necessarily indicate accurate chord reconstruction. These historical results belong to Exp04 and should not be interpreted as the test performance of the selected Exp06 checkpoint.
 
-The selected checkpoint and its training history are included in the repository.
+The selected Exp06 checkpoint and its training history are included in the repository.
 
 ## Generated results
 
@@ -183,14 +201,17 @@ The repository includes MIDI and audio samples produced during development.
 | File | Description |
 |---|---|
 | `samples/midi/generated_music.mid` | MIDI output from the baseline generator |
-| `samples/midi/generated_polyphonic.mid` | MIDI output from the polyphonic generator |
+| `samples/midi/generated_polyphonic.mid` | MIDI output from the Exp04 polyphonic generator |
+| `samples/midi/generated_polyphonic_exp06.mid` | MIDI output from the selected Exp06 polyphonic generator |
 | `samples/audio/generated_music.wav` | Audio rendering of the baseline MIDI output |
+
+The Exp04 and Exp06 polyphonic samples were generated using the same seed performance, number of events, and temperature settings.
+
+The Exp06 sample contains 200 generated events and 200 generated notes. Compared with Exp04, which collapsed into a single repeated pitch in the generated sequence, Exp06 exhibits greater pitch diversity. However, its output remains highly repetitive, with one pitch accounting for approximately 74% of the generated notes.
 
 The generated sequences are produced autoregressively: each predicted event is incorporated into the input sequence used to predict the next event.
 
-The samples demonstrate the complete inference and MIDI-export pipeline. However, the polyphonic generator can exhibit repetitive behavior and may collapse into repeated pitch predictions during longer generation sequences.
-
-These examples should therefore be interpreted as experimental outputs rather than polished musical compositions.
+These samples demonstrate the complete inference and MIDI-export pipeline. However, they should be interpreted as experimental outputs rather than polished musical compositions.
 
 ## Limitations
 
@@ -215,7 +236,7 @@ These examples should therefore be interpreted as experimental outputs rather th
 ### 1. Clone the repository
 
 ```bash
-git clone git@github.com:MoisesAltounian/LSTM-Music-Generator.git
+git clone https://github.com/MoisesAltounian/LSTM-Music-Generator.git
 cd LSTM-Music-Generator
 ```
 
@@ -266,28 +287,26 @@ The full dataset should be prepared before running generation with the included 
 
 ### 5. Generate a MIDI sequence
 
-The repository includes the selected Exp04 checkpoint. After preparing the polyphonic dataset, run:
+The repository includes the selected Exp06 checkpoint. After preparing the polyphonic dataset, run:
 
 ```bash
-python -m src.generation.polyphonic_generator
+python -m src.generation.polyphonic_generator \
+    --checkpoint checkpoints_polyphonic_exp06/best_model.pth \
+    --seed-index 0 \
+    --num-events 200 \
+    --temperature 1.0 \
+    --output samples/midi/generated_polyphonic_exp06.mid
 ```
-
-By default, the generator uses:
-
-- Checkpoint: `checkpoints_polyphonic_exp04/best_model.pth`
-- Seed performance index: `0`
-- Generated events: `200`
-- Temperature: `1.0`
-- Output: `samples/midi/generated_polyphonic.mid`
 
 Generation parameters can be customized:
 
 ```bash
 python -m src.generation.polyphonic_generator \
+    --checkpoint checkpoints_polyphonic_exp06/best_model.pth \
     --seed-index 0 \
     --num-events 200 \
     --temperature 1.0 \
-    --output samples/midi/generated_polyphonic.mid
+    --output samples/midi/generated_polyphonic_exp06.mid
 ```
 
 The generator automatically selects CUDA when available and falls back to CPU otherwise.
@@ -298,50 +317,97 @@ The generator automatically selects CUDA when available and falls back to CPU ot
 pytest
 ```
 
-## Repository contents
+## Getting started
+
+### Requirements
+
+- Python 3.10 or newer
+- PyTorch
+- Dependencies listed in `requirements.txt`
+- Optional CUDA-compatible NVIDIA GPU for accelerated inference and training
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/MoisesAltounian/LSTM-Music-Generator.git
+cd LSTM-Music-Generator
+```
+
+### 2. Create an environment and install dependencies
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### 3. Download MAESTRO MIDI and metadata
+
+```bash
+python -m src.data.download
+```
+
+The MIDI-only archive and metadata are downloaded under `data/raw/`.
+
+### 4. Prepare the polyphonic dataset
+
+Run the polyphonic preprocessing pipeline:
+
+```bash
+python -m src.data.polyphonic_preprocessing
+```
+
+For a quick smoke test, process at most five performances from each split:
+
+```bash
+python -m src.data.polyphonic_preprocessing --max-files-per-split 5
+```
+
+Convert the processed files into memory-mapped arrays:
+
+```bash
+python -m src.data.prepare_polyphonic_storage
+```
+
+The resulting arrays are stored under:
 
 ```text
-.
-├── checkpoints_polyphonic_exp04/
-│   ├── best_model.pth
-│   └── training_history.csv
-├── data/                          # Downloaded and processed data (not tracked)
-├── notebooks/                     # Notebook usage guidelines
-├── samples/
-│   ├── audio/
-│   │   └── generated_music.wav
-│   └── midi/
-│       ├── generated_music.mid
-│       └── generated_polyphonic.mid
-├── src/
-│   ├── data/
-│   │   ├── download.py
-│   │   ├── preprocessing.py
-│   │   ├── polyphonic_preprocessing.py
-│   │   ├── prepare_polyphonic_storage.py
-│   │   ├── dataset.py
-│   │   ├── polyphonic_dataset.py
-│   │   ├── loaders.py
-│   │   ├── torch_dataset.py
-│   │   └── normalization.py
-│   ├── generation/
-│   │   ├── generator.py
-│   │   └── polyphonic_generator.py
-│   ├── models/
-│   │   ├── lstm.py
-│   │   └── polyphonic_lstm.py
-│   └── training/
-│       ├── trainer.py
-│       ├── polyphonic_trainer.py
-│       ├── metrics.py
-│       ├── polyphonic_metrics.py
-│       └── compare_polyphonic_checkpoints.py
-├── tests/
-│   └── test_preprocessing.py
-├── polyphonic_checkpoint_comparison.csv
-├── pytest.ini
-├── requirements.txt
-└── README.md
+data/processed/maestro-v3.0.0-polyphonic/arrays/
+```
+
+The full dataset should be prepared before running generation with the included checkpoint.
+
+### 5. Generate a MIDI sequence
+
+The repository includes the selected Exp06 checkpoint. After preparing the polyphonic dataset, run:
+
+```bash
+python -m src.generation.polyphonic_generator \
+    --checkpoint checkpoints_polyphonic_exp06/best_model.pth \
+    --seed-index 0 \
+    --num-events 200 \
+    --temperature 1.0 \
+    --output samples/midi/generated_polyphonic_exp06.mid
+```
+
+Generation parameters can be customized:
+
+```bash
+python -m src.generation.polyphonic_generator \
+    --checkpoint checkpoints_polyphonic_exp06/best_model.pth \
+    --seed-index 0 \
+    --num-events 200 \
+    --temperature 1.0 \
+    --output samples/midi/generated_polyphonic_exp06.mid
+```
+
+The generator automatically selects CUDA when available and falls back to CPU otherwise.
+
+### 6. Run the tests
+
+```bash
+pytest
 ```
 
 Raw MIDI files, processed datasets, and temporary training artifacts are excluded from version control.

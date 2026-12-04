@@ -158,7 +158,7 @@ The final comparison evaluated Exp04, Exp05, and Exp06 using the same 20,000 val
 | Completed epochs | 14 | 10 | 9 |
 | Best checkpoint epoch | — | — | 4 |
 
-*Exp04 was originally trained using a 10,000-sample validation subset. Its checkpoint was subsequently evaluated on the common 20,000-sample comparison subset.*
+Exp04 was originally trained using a 10,000-sample validation subset. Its checkpoint was subsequently evaluated on the common 20,000-sample comparison subset.
 
 ### Validation checkpoint comparison
 
